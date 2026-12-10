@@ -16,6 +16,7 @@ import { DuoButton } from "@/components/ui/duo-button";
 import { buildChatContext } from "@/lib/ai/client-context";
 import { MAX_MESSAGE_CHARS } from "@/lib/ai/limits";
 import { chartWelcomeMessage, mockReply } from "@/lib/ai/mock-reply";
+import { track } from "@/lib/analytics";
 import { hapticPress, hapticTap } from "@/lib/haptics";
 import {
   useChatHistoryHydrated,
@@ -45,7 +46,7 @@ function chartPrompts(symbol: string) {
     `why is ${symbol} moving today?`,
     "explain this chart",
     "compare yesterday vs today",
-    "should i buy now?",
+    "what moves this stock's price?",
   ];
 }
 
@@ -174,8 +175,9 @@ export function AiChatFab() {
       stickToBottomRef.current = true;
       clearError();
       void sendMessage({ text: trimmed }, { body: requestBody() });
+      track("chat_message_sent", { mode: chartMode ? "chart" : "general" });
     },
-    [busy, clearError, requestBody, sendMessage]
+    [busy, clearError, requestBody, sendMessage, chartMode]
   );
 
   useEffect(() => {

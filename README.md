@@ -30,6 +30,11 @@ Everything is optional — the app runs with no configuration at all.
 | `AI_GATEWAY_API_KEY` | Kobo AI falls back to scripted offline replies. Uses [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) |
 | `AI_GATEWAY_MODEL` | Defaults to `openai/gpt-5-mini` (any ID from the gateway's `/v1/models`) |
 | `AI_REASONING_EFFORT` | Defaults to `minimal` (`openai/gpt-5*` models only) |
+| `AI_DAILY_LIMIT_PER_VISITOR` | Defaults to `40` AI replies per visitor per day |
+| `AI_DAILY_LIMIT_SITE` | Defaults to `400` AI replies per day for the whole site |
+| `AI_CHAT_DISABLED` | Set to `true` to turn off AI calls (offline replies only) |
+| `NEXT_PUBLIC_SITE_URL` | Canonical URL for the sitemap and social previews; defaults to the Vercel production domain |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Contact shown on the legal pages; hidden when unset |
 | `NGXPULSE_API_KEY`, `TROVE_API_KEY`, `ITICK_API_TOKEN` | Prices are deterministically simulated |
 
 Market providers are tried in order and the first returning 3+ quotes wins. Leaving a
@@ -84,3 +89,13 @@ Guardrails worth knowing about before changing the prompt or tools:
 ## Brand
 
 Kobopilot uses the Invest Bamboo design token system (deep green, warm canvas, lime accents). See `.cursor/skills/kobopilot-design/SKILL.md` and `.cursor/skills/investbamboo-design/SKILL.md`.
+
+## Testing
+
+```bash
+npm test          # unit tests (vitest)
+npm run lint
+npx tsc --noEmit
+```
+
+CI runs lint, typecheck, tests and a production build on every pull request.

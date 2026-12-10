@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { formatNgn } from "@/lib/format-currency";
+import { track } from "@/lib/analytics";
 import { hapticError, hapticSuccess, hapticPress } from "@/lib/haptics";
 import { useMarketStore } from "@/lib/store/market-store";
 import { useTradingStore } from "@/lib/store/trading-store";
@@ -137,8 +138,10 @@ export function OrderForm() {
   const handleSubmit = () => {
     const result = placeOrder(selectedSymbol, side, qty);
     setMessage(result.message);
-    if (result.success) hapticSuccess();
-    else hapticError();
+    if (result.success) {
+      hapticSuccess();
+      track("trade_placed", { side, symbol: selectedSymbol });
+    } else hapticError();
   };
 
   return (

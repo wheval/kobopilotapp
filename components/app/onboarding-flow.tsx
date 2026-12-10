@@ -14,6 +14,7 @@ import {
   useProgressStore,
 } from "@/lib/store/progress-store";
 import { lessons } from "@/lib/lessons";
+import { track } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 const goalOptions: { id: LearningGoal; label: string; hint: string }[] = [
@@ -35,8 +36,7 @@ const goalOptions: { id: LearningGoal; label: string; hint: string }[] = [
 ];
 
 
-// Screens shown, in order. The old "how it works" screen (2) repeated the landing
-// page, so it's skipped: welcome → pick a goal → you're set.
+// Screens shown, in order: welcome → pick a goal → you're set.
 const STEP_ORDER = [0, 1, 3] as const;
 
 export function OnboardingFlow({ onDone }: { onDone: () => void }) {
@@ -62,6 +62,7 @@ export function OnboardingFlow({ onDone }: { onDone: () => void }) {
   const handleFinish = () => {
     if (!goal) return;
     completeOnboarding(goal);
+    track("onboarding_completed", { goal });
     onDone();
   };
 

@@ -21,6 +21,7 @@ import {
   getNextLesson,
   isLessonUnlocked,
 } from "@/lib/lessons";
+import { track } from "@/lib/analytics";
 import { hapticTap } from "@/lib/haptics";
 import { requiredToPass } from "@/lib/quiz-utils";
 import { useProgressStore } from "@/lib/store/progress-store";
@@ -104,6 +105,9 @@ export default function LessonPage({
           // only a pass completes the lesson (and unlocks the next one)
           if (correctCount >= requiredToPass(lesson.quiz.length)) {
             completeLesson(lessonId, score);
+            track("lesson_passed", { lesson: lessonId, score });
+          } else {
+            track("lesson_failed", { lesson: lessonId, score });
           }
           setQuizResults({ score, correctCount });
         }}

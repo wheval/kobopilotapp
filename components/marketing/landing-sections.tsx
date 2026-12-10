@@ -32,7 +32,7 @@ const sectionBody =
   "mt-5 max-w-[36ch] text-lg font-semibold lowercase leading-relaxed text-ink/65";
 
 /* -------------------------------------------------------------------------- */
-/*  Hero: Duolingo-style — light, mascot-led, two buttons, subject strip      */
+/*  Hero: mascot-led, two buttons, NGX ticker strip                          */
 /* -------------------------------------------------------------------------- */
 
 function HeroPhone() {
