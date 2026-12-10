@@ -19,7 +19,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # npm install (not npm ci): lockfiles written on macOS omit some optional
+      # wasm-only packages that npm ci then reports as missing on Linux.
+      - run: npm install --no-audit --no-fund
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test
