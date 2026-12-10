@@ -66,3 +66,14 @@ describe("isCrossSite", () => {
     ).toBe(false);
   });
 });
+
+describe("signed-in users", () => {
+  it("get their own (higher) daily allowance, separate from guests", async () => {
+    const limits = { AI_DAILY_LIMIT_PER_VISITOR: "1", AI_DAILY_LIMIT_PER_USER: "2", AI_DAILY_LIMIT_SITE: "10" };
+    const user = { kind: "user", id: "u1" } as const;
+    expect(await consumeAiQuota(user, { now, env: limits })).toEqual({ allowed: true });
+    expect(await consumeAiQuota(user, { now, env: limits })).toEqual({ allowed: true });
+    expect(await consumeAiQuota(user, { now, env: limits })).toEqual({ allowed: false, reason: "visitor-daily" });
+    expect(await consumeAiQuota({ kind: "guest", ip: "1.2.3.4" }, { now, env: limits })).toEqual({ allowed: true });
+  });
+});

@@ -12,6 +12,7 @@ import {
   PanelLeftOpen,
 } from "lucide-react";
 
+import { AccountMenu } from "@/components/app/account-menu";
 import { AppStatPills } from "@/components/app/app-ui";
 import { Logo } from "@/components/marketing/site-chrome";
 import { hapticPress } from "@/lib/haptics";
@@ -183,9 +184,7 @@ export function AppSidebar() {
             <SidebarNavLinks pathname={pathname} tourTargets />
           </nav>
           <div className="border-t border-white/10 p-4">
-            <p className="text-xs lowercase text-on-ink/60">
-              guest mode · add a profile to share your card
-            </p>
+            <AccountMenu />
           </div>
         </div>
       </aside>
@@ -236,9 +235,7 @@ export function AppSidebar() {
             className="border-t border-white/10 p-4"
             style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
           >
-            <p className="text-xs lowercase text-on-ink/60">
-              guest mode · add a profile to share your card
-            </p>
+            <AccountMenu onNavigate={closeMobile} />
           </div>
         </aside>
       </div>

@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/learn", priority: 0.8 },
     { path: "/learn/glossary", priority: 0.6 },
     { path: "/practice", priority: 0.7 },
+    { path: "/sign-up", priority: 0.5 },
     { path: "/terms", priority: 0.2 },
     { path: "/privacy", priority: 0.2 },
     { path: "/disclaimer", priority: 0.2 },

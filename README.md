@@ -31,6 +31,11 @@ Everything is optional — the app runs with no configuration at all.
 | `AI_GATEWAY_MODEL` | Defaults to `openai/gpt-5-mini` (any ID from the gateway's `/v1/models`) |
 | `AI_REASONING_EFFORT` | Defaults to `minimal` (`openai/gpt-5*` models only) |
 | `AI_DAILY_LIMIT_PER_VISITOR` | Defaults to `40` AI replies per visitor per day |
+| `AI_DAILY_LIMIT_PER_USER` | Defaults to `80` AI replies per signed-in account per day |
+| `DATABASE_URL` | Postgres (Neon). Unset → guest mode only, no accounts or sync |
+| `BETTER_AUTH_SECRET` | Session signing secret; required with `DATABASE_URL` for accounts |
+| `BETTER_AUTH_URL` | Production URL for auth callbacks; leave unset on previews |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Enables "Continue with Google" |
 | `AI_DAILY_LIMIT_SITE` | Defaults to `400` AI replies per day for the whole site |
 | `AI_CHAT_DISABLED` | Set to `true` to turn off AI calls (offline replies only) |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL for the sitemap and social previews; defaults to the Vercel production domain |
@@ -99,3 +104,13 @@ npx tsc --noEmit
 ```
 
 CI runs lint, typecheck, tests and a production build on every pull request.
+
+## Database
+
+Accounts and progress sync use Postgres. Set `DATABASE_URL` and `BETTER_AUTH_SECRET`, then create the schema:
+
+```bash
+npm run db:migrate
+```
+
+It applies Better Auth's tables and `db/app-schema.sql`, and is safe to run repeatedly.

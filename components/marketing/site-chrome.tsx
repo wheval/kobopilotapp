@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { KoboMark } from "@/components/mascot/kobo-mark";
 import { DuoButton } from "@/components/ui/duo-button";
+import { ACCOUNTS_ENABLED } from "@/lib/features";
 import { cn } from "@/lib/utils";
 
 type LogoProps = {
@@ -55,14 +56,25 @@ export function MarketingNav() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          <DuoButton
-            href="/learn"
-            variant="ghost"
-            size="sm"
-            className="hidden min-w-0 sm:inline-flex"
-          >
-            browse
-          </DuoButton>
+          {ACCOUNTS_ENABLED ? (
+            <DuoButton
+              href="/sign-in"
+              variant="ghost"
+              size="sm"
+              className="hidden min-w-0 sm:inline-flex"
+            >
+              sign in
+            </DuoButton>
+          ) : (
+            <DuoButton
+              href="/learn"
+              variant="ghost"
+              size="sm"
+              className="hidden min-w-0 sm:inline-flex"
+            >
+              browse
+            </DuoButton>
+          )}
           <DuoButton href="/dashboard" size="sm" variant="success">
             start
           </DuoButton>
