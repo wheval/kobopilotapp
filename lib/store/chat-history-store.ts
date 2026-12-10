@@ -64,7 +64,7 @@ export const useChatHistoryStore = create<ChatHistoryState>()(
         });
       },
     }),
-    { name: "kobopilot-chat-history" }
+    { name: "kobopilot-chat-history", skipHydration: true }
   )
 );
 

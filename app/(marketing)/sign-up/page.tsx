@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { AuthForm } from "@/components/auth/auth-form";
 
 export const metadata: Metadata = {
-  title: "Create your account",
+  title: "Back up your progress",
   description: "Save your Kobopilot lessons, XP and play portfolio across devices.",
 };
 

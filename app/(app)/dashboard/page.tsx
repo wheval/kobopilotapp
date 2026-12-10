@@ -13,6 +13,7 @@ import {
   OnboardingFlow,
 } from "@/components/app/onboarding-flow";
 import { AppTour } from "@/components/app/app-tour";
+import { BackupNudge } from "@/components/app/backup-nudge";
 import { SocialShareSection } from "@/components/app/social-share";
 import { KoboMascot } from "@/components/mascot/kobo-mascot";
 import { DuoButton } from "@/components/ui/duo-button";
@@ -115,6 +116,8 @@ export default function DashboardPage() {
             accent="teal"
           />
         </div>
+
+        <BackupNudge />
 
         {/* Next up */}
         {nextLesson && (

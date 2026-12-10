@@ -109,7 +109,7 @@ export const useProgressStore = create<ProgressState>()(
       isLessonCompleted: (lessonId) =>
         get().completedLessonIds.includes(lessonId),
     }),
-    { name: "kobopilot-progress" }
+    { name: "kobopilot-progress", skipHydration: true }
   )
 );
 

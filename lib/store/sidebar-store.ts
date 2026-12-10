@@ -28,6 +28,7 @@ export const useSidebarStore = create<SidebarState>()(
     }),
     {
       name: "kobopilot-sidebar",
+      skipHydration: true,
       partialize: (state) => ({ desktopOpen: state.desktopOpen }),
     }
   )

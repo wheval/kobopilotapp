@@ -26,25 +26,17 @@ function AccountMenuInner({ onNavigate }: { onNavigate?: () => void }) {
 
   if (!session) {
     return (
-      <div className="space-y-2">
-        <p className="text-xs lowercase text-on-ink/60">
-          guest mode · progress saves on this device only
-        </p>
-        <Link
-          href="/sign-up"
-          onClick={onNavigate}
-          className="flex min-h-10 items-center justify-center rounded-xl border-b-4 border-b-[#46a302] bg-[#58cc02] px-3 text-xs font-extrabold uppercase tracking-wide text-white hover:brightness-110"
-        >
-          save my progress
-        </Link>
+      <p className="text-xs lowercase leading-relaxed text-on-ink/60">
+        progress saves on this device.{" "}
         <Link
           href="/sign-in"
           onClick={onNavigate}
-          className="block text-center text-xs font-bold lowercase text-on-ink/70 underline hover:text-on-ink"
+          className="font-bold text-on-ink/80 underline hover:text-on-ink"
         >
-          sign in
-        </Link>
-      </div>
+          back it up
+        </Link>{" "}
+        to use it anywhere.
+      </p>
     );
   }
 

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 
 import { authClient } from "@/lib/auth-client";
 import { ACCOUNTS_ENABLED } from "@/lib/features";
+import { useLearnerDataHydrated } from "@/lib/store/hydration";
 import { useProgressStore } from "@/lib/store/progress-store";
 import { useTradingStore } from "@/lib/store/trading-store";
 import { useUserStore } from "@/lib/store/user-store";
@@ -64,7 +65,9 @@ async function save(snapshot: Snapshot, keepalive = false) {
  */
 export function AccountSync() {
   const { data: session } = authClient.useSession();
-  const userId = ACCOUNTS_ENABLED ? session?.user?.id : undefined;
+  // Wait for this device's saved progress to load, or the merge would start from defaults.
+  const hydrated = useLearnerDataHydrated();
+  const userId = ACCOUNTS_ENABLED && hydrated ? session?.user?.id : undefined;
   const userName = session?.user?.name;
 
   useEffect(() => {

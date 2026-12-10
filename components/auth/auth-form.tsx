@@ -27,6 +27,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // With Google available, email is the quieter fallback behind a link.
+  const [showEmail, setShowEmail] = useState(!GOOGLE_AUTH_ENABLED);
   const signUp = mode === "sign-up";
 
   if (!ACCOUNTS_ENABLED) {
@@ -65,11 +67,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
     <div className="w-full">
       <div className="text-center">
         <h1 className="text-3xl font-black tracking-tight text-ink">
-          {signUp ? "Save your progress" : "Welcome back"}
+          {signUp ? "Back up your progress" : "Welcome back"}
         </h1>
         <p className="mt-2 text-ink/65">
           {signUp
-            ? "Create a free account to keep your lessons, XP and play portfolio on every device."
+            ? "Free and optional. Keep your lessons, XP, streak and play portfolio on any device."
             : "Sign in to pick up where you left off."}
         </p>
       </div>
@@ -89,73 +91,85 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </svg>
             Continue with Google
           </button>
-          <p className="my-5 text-center text-sm font-bold text-ink/40">or</p>
+          {showEmail ? (
+            <p className="my-5 text-center text-sm font-bold text-ink/40">or</p>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setShowEmail(true)}
+              className="mt-5 w-full text-center text-sm font-bold text-ink/55 underline hover:text-ink"
+            >
+              use email instead
+            </button>
+          )}
         </>
       )}
 
-      <form onSubmit={submit} className={GOOGLE_AUTH_ENABLED ? "space-y-4" : "mt-7 space-y-4"}>
-        {signUp && (
+      {showEmail && (
+        <form onSubmit={submit} className={GOOGLE_AUTH_ENABLED ? "space-y-4" : "mt-7 space-y-4"}>
+          {signUp && (
+            <label className="block text-sm font-bold text-ink">
+              Name
+              <input
+                className={fieldClass}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={40}
+              />
+            </label>
+          )}
           <label className="block text-sm font-bold text-ink">
-            Name
+            Email
             <input
               className={fieldClass}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              autoComplete="name"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
               required
-              minLength={2}
-              maxLength={40}
             />
           </label>
-        )}
-        <label className="block text-sm font-bold text-ink">
-          Email
-          <input
-            className={fieldClass}
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-            required
-          />
-        </label>
-        <label className="block text-sm font-bold text-ink">
-          Password
-          <input
-            className={fieldClass}
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={signUp ? "new-password" : "current-password"}
-            required
-            minLength={8}
-          />
-          {signUp && <span className="mt-1 block text-xs font-normal text-ink/50">At least 8 characters.</span>}
-        </label>
+          <label className="block text-sm font-bold text-ink">
+            Password
+            <input
+              className={fieldClass}
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={signUp ? "new-password" : "current-password"}
+              required
+              minLength={8}
+            />
+            {signUp && <span className="mt-1 block text-xs font-normal text-ink/50">At least 8 characters.</span>}
+          </label>
 
-        {error && (
-          <p role="alert" className="rounded-xl bg-[#ffdfe0] px-4 py-3 text-sm font-bold text-destructive">
-            {error}
-          </p>
-        )}
+          {error && (
+            <p role="alert" className="rounded-xl bg-[#ffdfe0] px-4 py-3 text-sm font-bold text-destructive">
+              {error}
+            </p>
+          )}
 
-        <DuoButton type="submit" variant="success" fullWidth disabled={busy}>
-          {busy ? "please wait…" : signUp ? "create account" : "sign in"}
-        </DuoButton>
-      </form>
+          <DuoButton type="submit" variant="success" fullWidth disabled={busy}>
+            {busy ? "please wait…" : signUp ? "back up my progress" : "sign in"}
+          </DuoButton>
+        </form>
+      )}
 
       <p className="mt-6 text-center text-sm text-ink/65">
-        {signUp ? "Already have an account? " : "New to Kobopilot? "}
+        {signUp ? "Already backed up? " : "New here? "}
         <Link
           href={`${signUp ? "/sign-in" : "/sign-up"}${next !== "/dashboard" ? `?next=${encodeURIComponent(next)}` : ""}`}
           className="font-bold text-primary underline"
         >
-          {signUp ? "Sign in" : "Create a free account"}
+          {signUp ? "Sign in" : "Back up your progress"}
         </Link>
       </p>
       {signUp && (
         <p className="mt-4 text-center text-xs text-ink/45">
-          By creating an account you agree to our{" "}
+          By continuing you agree to our{" "}
           <Link href="/terms" className="underline">Terms</Link> and{" "}
           <Link href="/privacy" className="underline">Privacy Policy</Link>.
         </p>

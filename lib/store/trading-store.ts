@@ -168,6 +168,6 @@ export const useTradingStore = create<TradingState>()(
 
       resetPortfolio: () => set({ ...createInitialState(), changedAt: Date.now() }),
     }),
-    { name: "kobopilot-trading" }
+    { name: "kobopilot-trading", skipHydration: true }
   )
 );
