@@ -673,8 +673,7 @@ export function isLessonUnlocked(
   completedLessonIds: string[]
 ): boolean {
   if (lessonOrder === 1) return true;
-  // a lesson you've already completed always stays open, even if the path
-  // order changed since (ngx basics moved from lesson 6 to lesson 2)
+  // a lesson you've already completed always stays open, even if the path order changes
   const self = lessons.find((l) => l.order === lessonOrder);
   if (self && completedLessonIds.includes(self.id)) return true;
   const previous = lessons.find((l) => l.order === lessonOrder - 1);

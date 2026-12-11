@@ -117,8 +117,7 @@ export const useProgressStore = create<ProgressState>()(
  * Wait for localStorage before reading onboarding/tour flags (prevents modal flash).
  *
  * useSyncExternalStore with a `false` server snapshot keeps the first client render
- * identical to the server's, then flips to true. (Reading hasHydrated() straight into
- * useState made the first client render differ — a hydration mismatch on first visit.)
+ * identical to the server's (no hydration mismatch), then flips to true.
  */
 export function useProgressHydrated(): boolean {
   return useSyncExternalStore(

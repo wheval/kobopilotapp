@@ -5,10 +5,12 @@ import {
   isStepCount,
   streamText,
 } from "ai";
+import { checkBotId } from "botid/server";
 import { NextResponse } from "next/server";
 
 import { mockReply } from "@/lib/ai/mock-reply";
 import { checkRateLimit, clientKey } from "@/lib/ai/rate-limit";
+import { consumeAiQuota, isCrossSite } from "@/lib/ai/usage-guard";
 import {
   chatRequestSchema,
   lastUserText,
@@ -74,7 +76,18 @@ async function quoteForContext(ctx: ChatContext) {
 }
 
 export async function POST(req: Request) {
-  const limit = checkRateLimit(clientKey(req.headers));
+  // 1. Only our own pages may call this: other sites, then scripts/bots (Vercel BotID,
+  //    free Basic level; returns "human" in local dev). Both are refused before any work.
+  if (isCrossSite(req.headers)) {
+    return NextResponse.json({ error: "Forbidden." }, { status: 403 });
+  }
+  const verdict = await checkBotId();
+  if (verdict.isBot) {
+    return NextResponse.json({ error: "Access denied." }, { status: 403 });
+  }
+
+  const visitor = clientKey(req.headers);
+  const limit = checkRateLimit(visitor);
   if (!limit.allowed) {
     // Answered as a normal bubble rather than a 4xx: the user still gets a reply, and
     // no model call is made, which is the point of the limiter.
@@ -107,11 +120,20 @@ export async function POST(req: Request) {
   const { messages } = normalized;
   const ctx = parsed.data.context;
 
-  // No gateway key → scripted offline replies, so the app still works with zero config.
-  if (!process.env.AI_GATEWAY_API_KEY) {
+  const offlineReply = async (headers: Record<string, string> = {}) => {
     const quote = await quoteForContext(ctx);
     const reply = mockReply(lastUserText(messages), quote, ctx.mode === "chart");
-    return streamFixedReply(reply, { "X-Kobopilot-Chat-Mode": "offline" });
+    return streamFixedReply(reply, { "X-Kobopilot-Chat-Mode": "offline", ...headers });
+  };
+
+  // No gateway key → scripted offline replies, so the app still works with zero config.
+  if (!process.env.AI_GATEWAY_API_KEY) return offlineReply();
+
+  // Daily spend caps (per visitor + whole site) and the AI_CHAT_DISABLED kill switch.
+  // Over a cap the chat keeps working on the free offline replies instead of erroring.
+  const quota = await consumeAiQuota(visitor);
+  if (!quota.allowed) {
+    return offlineReply({ "X-Kobopilot-Limit": quota.reason });
   }
 
   // `||`, not `??`: a declared-but-blank env var is the common case when someone

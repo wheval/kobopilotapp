@@ -80,9 +80,16 @@ export function MarketingFooter() {
         <p className="max-w-md text-sm lowercase text-ink-soft">
           learn trading like a game. paper mode only — no real money at risk.
         </p>
-        <p className="text-xs lowercase text-ink-soft">
-          © {new Date().getFullYear()} kobopilot
-        </p>
+        <div className="flex flex-col gap-2 md:items-end">
+          <nav aria-label="Legal" className="flex gap-4 text-xs font-bold lowercase text-on-ink/70">
+            <Link href="/terms" className="hover:text-on-ink">terms</Link>
+            <Link href="/privacy" className="hover:text-on-ink">privacy</Link>
+            <Link href="/disclaimer" className="hover:text-on-ink">disclaimer</Link>
+          </nav>
+          <p className="text-xs lowercase text-ink-soft">
+            © {new Date().getFullYear()} kobopilot. educational only, not investment advice.
+          </p>
+        </div>
       </div>
     </footer>
   );

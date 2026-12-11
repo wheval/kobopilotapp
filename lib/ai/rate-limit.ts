@@ -21,8 +21,8 @@ function sweep(now: number) {
  * Sliding-window limiter held in module memory.
  *
  * This is per-instance and resets on cold start, so on serverless it throttles a casual
- * script rather than a determined one. It exists to cap OpenAI spend on an endpoint that
- * has no auth in front of it. Swap in a Redis-backed limiter before a public launch.
+ * script rather than a determined one. It exists to cap AI spend on an endpoint that
+ * has no auth in front of it. Daily caps live in usage-guard.ts.
  */
 export function checkRateLimit(key: string, now = Date.now()): RateLimitResult {
   if (hits.size > SWEEP_THRESHOLD) sweep(now);
