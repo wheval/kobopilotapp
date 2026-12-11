@@ -10,7 +10,18 @@ import { NextResponse } from "next/server";
 
 import { mockReply } from "@/lib/ai/mock-reply";
 import { checkRateLimit, clientKey } from "@/lib/ai/rate-limit";
-import { consumeAiQuota, isCrossSite } from "@/lib/ai/usage-guard";
+import {
+  consumeAiQuota,
+  isCrossSite,
+  memoryStore,
+  setUsageStore,
+} from "@/lib/ai/usage-guard";
+import { getSessionUser } from "@/lib/auth";
+import { getPool, hasDatabase } from "@/lib/db";
+import { pgUsageStore } from "@/lib/usage-store-pg";
+
+// Daily caps are shared across every instance when a database is configured.
+if (hasDatabase()) setUsageStore(pgUsageStore(getPool(), memoryStore()));
 import {
   chatRequestSchema,
   lastUserText,
@@ -131,7 +142,10 @@ export async function POST(req: Request) {
 
   // Daily spend caps (per visitor + whole site) and the AI_CHAT_DISABLED kill switch.
   // Over a cap the chat keeps working on the free offline replies instead of erroring.
-  const quota = await consumeAiQuota(visitor);
+  const user = await getSessionUser(req.headers);
+  const quota = await consumeAiQuota(
+    user ? { kind: "user", id: user.id } : { kind: "guest", ip: visitor }
+  );
   if (!quota.allowed) {
     return offlineReply({ "X-Kobopilot-Limit": quota.reason });
   }

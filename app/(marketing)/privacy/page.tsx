@@ -23,10 +23,28 @@ export default function PrivacyPage() {
           heading: "What stays on your device",
           body: (
             <p>
-              Your lesson progress, XP, streak, quiz scores, paper-trading portfolio and chat history
-              are stored in your browser&apos;s local storage. They are not sent to our servers or
-              linked to your identity. Clearing your browser data deletes them.
+              As a guest, your lesson progress, XP, streak, quiz scores, paper-trading portfolio and
+              chat history are stored in your browser&apos;s local storage. They are not sent to our
+              servers or linked to your identity. Clearing your browser data deletes them. Chat
+              history always stays on your device, even with an account.
             </p>
+          ),
+        },
+        {
+          heading: "If you create an account",
+          body: (
+            <>
+              <p>
+                Accounts are optional. If you create one, we store your name, email address, a
+                securely hashed password (never the password itself) or your Google sign-in link,
+                and your synced lesson progress and play portfolio, so they follow you across devices.
+                A sign-in cookie keeps you logged in.
+              </p>
+              <p>
+                This data is stored in our Postgres database hosted by Neon. You can ask us to delete
+                your account and its data at any time.
+              </p>
+            </>
           ),
         },
         {

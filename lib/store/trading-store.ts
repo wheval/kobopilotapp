@@ -9,6 +9,8 @@ import type { Holding, OrderSide, Trade } from "@/lib/types";
 
 type TradingState = {
   cash: number;
+  /** When the portfolio last changed (ms); used to pick the newest copy when syncing. */
+  changedAt: number;
   holdings: Holding[];
   trades: Trade[];
   selectedSymbol: string;
@@ -28,6 +30,7 @@ type TradingState = {
 function createInitialState() {
   return {
     cash: PAPER_STARTING_CASH,
+    changedAt: 0,
     holdings: [] as Holding[],
     trades: [] as Trade[],
     selectedSymbol: NGX_SEED_STOCKS[0]?.symbol ?? "DANGCEM",
@@ -105,6 +108,7 @@ export const useTradingStore = create<TradingState>()(
             cash: cash - total,
             holdings: newHoldings,
             trades: [trade, ...get().trades],
+            changedAt: Date.now(),
           });
 
           return {
@@ -140,6 +144,7 @@ export const useTradingStore = create<TradingState>()(
           cash: cash + total,
           holdings: newHoldings,
           trades: [trade, ...get().trades],
+          changedAt: Date.now(),
         });
 
         return {
@@ -161,8 +166,8 @@ export const useTradingStore = create<TradingState>()(
         return get().getPortfolioValue() - PAPER_STARTING_CASH;
       },
 
-      resetPortfolio: () => set(createInitialState()),
+      resetPortfolio: () => set({ ...createInitialState(), changedAt: Date.now() }),
     }),
-    { name: "kobopilot-trading" }
+    { name: "kobopilot-trading", skipHydration: true }
   )
 );

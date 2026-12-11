@@ -37,7 +37,7 @@ export const useUserStore = create<UserState>()(
         return Boolean(name && name.length >= 2);
       },
     }),
-    { name: "kobopilot-user" }
+    { name: "kobopilot-user", skipHydration: true }
   )
 );
 

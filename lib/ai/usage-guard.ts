@@ -18,7 +18,7 @@ export type UsageStore = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function memoryStore(): UsageStore {
+export function memoryStore(): UsageStore {
   const counts = new Map<string, { n: number; expires: number }>();
   const live = (key: string, now: number) => {
     const entry = counts.get(key);
@@ -68,6 +68,7 @@ export function usageLimits(env: Env = process.env) {
   return {
     disabled: env.AI_CHAT_DISABLED === "true",
     perVisitorDaily: positiveInt(env.AI_DAILY_LIMIT_PER_VISITOR, 40),
+    perUserDaily: positiveInt(env.AI_DAILY_LIMIT_PER_USER, 80),
     siteDaily: positiveInt(env.AI_DAILY_LIMIT_SITE, 400),
   };
 }
@@ -75,6 +76,9 @@ export function usageLimits(env: Env = process.env) {
 export type UsageDecision =
   | { allowed: true }
   | { allowed: false; reason: "disabled" | "visitor-daily" | "site-daily" };
+
+/** Who is asking: a guest (keyed by IP) or a signed-in account (keyed by user id). */
+export type Requester = { kind: "guest"; ip: string } | { kind: "user"; id: string };
 
 /** UTC day bucket, e.g. "2026-12-10". */
 function dayKey(now: Date) {
@@ -86,20 +90,24 @@ function dayKey(now: Date) {
  * Checks before counting so a refused request doesn't burn quota.
  */
 export async function consumeAiQuota(
-  visitorKey: string,
+  requester: Requester | string,
   { now = new Date(), env = process.env }: { now?: Date; env?: Env } = {}
 ): Promise<UsageDecision> {
   const limits = usageLimits(env);
   if (limits.disabled) return { allowed: false, reason: "disabled" };
 
+  const who: Requester =
+    typeof requester === "string" ? { kind: "guest", ip: requester } : requester;
   const day = dayKey(now);
   const siteKey = `ai:site:${day}`;
-  const visitor = `ai:visitor:${visitorKey}:${day}`;
+  const visitor =
+    who.kind === "user" ? `ai:user:${who.id}:${day}` : `ai:visitor:${who.ip}:${day}`;
+  const visitorLimit = who.kind === "user" ? limits.perUserDaily : limits.perVisitorDaily;
 
   if ((await store.get(siteKey)) >= limits.siteDaily) {
     return { allowed: false, reason: "site-daily" };
   }
-  if ((await store.get(visitor)) >= limits.perVisitorDaily) {
+  if ((await store.get(visitor)) >= visitorLimit) {
     return { allowed: false, reason: "visitor-daily" };
   }
 

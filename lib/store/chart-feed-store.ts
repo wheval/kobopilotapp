@@ -19,6 +19,6 @@ export const useChartFeedStore = create<ChartFeedState>()(
       feed: "live",
       setFeed: (feed) => set({ feed }),
     }),
-    { name: "kobopilot-chart-feed" }
+    { name: "kobopilot-chart-feed", skipHydration: true }
   )
 );

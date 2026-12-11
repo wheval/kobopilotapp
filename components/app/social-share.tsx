@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Share2, UserPlus, UserRound } from "lucide-react";
 
 import { CreateProfileModal } from "@/components/app/create-profile-modal";
+import { ACCOUNTS_ENABLED } from "@/lib/features";
 import { ProgressShareModal } from "@/components/app/progress-share-modal";
 import { DuoButton } from "@/components/ui/duo-button";
 import { lessons } from "@/lib/lessons";
@@ -118,7 +119,7 @@ export function SocialShareSection() {
               </p>
               <p className="mt-1 text-xs lowercase text-ink-soft">
                 lessons & trades save on this device. add a name to share your
-                card — full accounts for cloud sync are coming soon.
+                card{ACCOUNTS_ENABLED ? ", or create a free account to keep progress on every device." : "."}
               </p>
               <button
                 type="button"
